@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دعوة زفاف مدى وخالد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700&family=Scheherazade+New:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700&family=Scheherazade+New:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="qrcode.js"></script>
 <script src="config.js"></script>
 <script src="api.js"></script>
@@ -481,9 +481,27 @@ header.page{min-height:100vh;min-height:100svh}
 /* full card (roses frame included) */
 .hero-card{width:min(92vw,440px)!important;margin:0 auto}
 .invimg{border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 16px 24px rgba(20,25,15,.45))!important}
+.hero-card{flex-direction:column!important}
+.byline{width:100%;margin:10px 0 0;text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:13px;letter-spacing:.6px;color:rgba(255,250,240,.88);text-shadow:0 1px 3px rgba(30,25,15,.55);direction:ltr}
+.byline span{font-style:normal;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;font-size:11.5px}
+.qrnote{margin:12px auto 2px;padding:0 18px 0 0;display:inline-block;text-align:right;font-family:'IBM Plex Sans Arabic',sans-serif;font-size:13.5px;font-weight:500;color:#3B4632;line-height:1.9}
+.qrnote li::marker{color:#A4505E}
 /* change deadline note */
 .dlnote{margin:6px 0 0;font-size:12.5px;color:#8A8676;font-family:'IBM Plex Sans Arabic',sans-serif}
 .dlnote:empty{display:none}
+
+/* ===== Amiri everywhere except the card image page ===== */
+body,.gate,.gate *,section.page,section.page *,.nav,.nav *,.err,.err *,button,input{font-family:'Amiri','Times New Roman',serif!important}
+.byline,.byline span{font-family:'Cormorant Garamond',Georgia,serif!important}
+section.page .hello{font-size:22px}
+section.page h2{font-weight:700}
+.qrnote{font-size:15px!important}
+.dlnote{font-size:14px!important}
+#stepRow span{font-size:17px!important}
+.nav a{font-size:16px!important}
+.byline{display:table!important;width:auto!important;margin:16px auto 0!important;padding:5px 15px 6px!important;border-radius:999px;background:rgba(28,28,22,.30);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:none!important;color:#FBF7EF!important}
+section.page .eyebrow{font-size:16px!important}
+.ring span{font-size:13.5px!important}
 </style>
 </head>
 <body>
@@ -516,9 +534,9 @@ header.page{min-height:100vh;min-height:100svh}
     <p class="hello">المكرّمة: <b><span class="gname"></span></b></p>
     <div class="rsvp-box">
       <div id="form">
-        <div class="step" id="stepRow">
-          <span style="font-size:14px">عدد المرافقين <small style="color:var(--muted)">(حتى <span id="maxLbl"></span>)</small></span>
-          <span class="ctrl">
+        <div class="step" id="stepRow" style="justify-content:center;text-align:center">
+          <span style="font-size:15px">عدد المرافقين: <b id="maxLbl"></b></span>
+          <span class="ctrl" style="display:none">
             <button id="plus" aria-label="زيادة">+</button>
             <output id="comp">٠</output>
             <button id="minus" aria-label="إنقاص" disabled>−</button>
@@ -532,6 +550,7 @@ header.page{min-height:100vh;min-height:100svh}
         <div class="ok">✓ نشكركم لقبول الدعوة</div>
         <div class="eyebrow" style="margin-top:6px">باركود دخولك</div>
         <div class="qrwrap" id="qr" role="img" aria-label="باركود الدخول"></div>
+        <ul class="qrnote"><li>الدعوة شخصية</li><li>يرجى إبراز الباركود عند الدخول</li></ul>
         
         <div class="meta"><span id="people">١ شخص</span></div>
         <div class="ring">
@@ -561,6 +580,7 @@ header.page{min-height:100vh;min-height:100svh}
     <p style="margin:4px 0 0;font-size:14px;color:var(--muted)">طريق الثمامة، الرياض</p>
     <a class="pill solid" href="https://www.google.com/maps/search/?api=1&amp;query=%D9%82%D8%A7%D8%B9%D8%A7%D8%AA%20%D8%AC%D9%88%D9%87%D8%B1%D8%A9%20%D8%AF%D9%8A%D9%84%D8%A7%D9%86&amp;query_place_id=ChIJmXQuDAD5Lj4Rz5l9KJAewRQ" target="_blank" rel="noopener" style="margin-top:18px">فتح الموقع في الخرائط</a>
     </div></div>
+    <p class="byline" style="margin-top:16px">By <span>Tashreef</span></p>
   </section>
 
   <footer class="closing" style="display:none">
@@ -620,7 +640,7 @@ async function respond(attend){
   finally{busy=false;$('yes').disabled=$('no').disabled=false;}
 }
 $('yes').onclick=()=>respond(true);$('no').onclick=()=>respond(false);
-function back(){comp=G.companions||0;syncStep();$('pass').classList.remove('show');$('declined').classList.remove('show');stopQR();$('form').style.display='';}
+function back(){comp=MAX;syncStep();$('pass').classList.remove('show');$('declined').classList.remove('show');stopQR();$('form').style.display='';}
 $('edit').onclick=back;$('edit2').onclick=back;
 
 /* rotating barcode: changes every 30 seconds, signed with the guest's secret */
@@ -645,7 +665,7 @@ function stopQR(){clearInterval(arcT);}
     if(!G){fail('هذا الرابط غير صحيح أو انحذفت الدعوة.');return;}
     if(G.side==='groom')$('invImg').src='paper_groom.webp';
     if(G.locked){lockedView();return;}
-    setName(G.name);MAX=G.max||0;comp=G.companions||0;
+    setName(G.name);MAX=G.max||0;comp=MAX;
     $('stepRow').style.display=MAX>0?'':'none';
     $('maxLbl').textContent=AR(MAX);
     syncStep();render();
