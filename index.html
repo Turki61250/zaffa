@@ -524,7 +524,7 @@ section.page .eyebrow{font-size:16px!important}
   <header class="hero page active" id="home">
     <div class="hero-card">
     
-    <img class="invimg" id="invImg" src="paper_bride.webp" alt="دعوة زفاف مدى وخالد — يوم الثلاثاء 29 ديسمبر 2026م في جوهرة ديلان – الرياض، الاستقبال 9:00 م والزفة 11:30 م">
+    <img class="invimg" id="invImg" src="paper_bride.webp?v=2" alt="دعوة زفاف مدى وخالد — يوم الثلاثاء 29 ديسمبر 2026م في جوهرة ديلان – الرياض، الاستقبال 9:00 م والزفة 11:30 م">
         </div>
   </header>
 
@@ -663,7 +663,7 @@ function stopQR(){clearInterval(arcT);}
   try{
     G=await Zaffa.rpc('invite_get',{p_token:TOKEN,p_device:DEV});
     if(!G){fail('هذا الرابط غير صحيح أو انحذفت الدعوة.');return;}
-    if(G.side==='groom')$('invImg').src='paper_groom.webp';
+    if(G.side==='groom')$('invImg').src='paper_groom.webp?v=2';
     if(G.locked){lockedView();return;}
     setName(G.name);MAX=G.max||0;comp=MAX;
     $('stepRow').style.display=MAX>0?'':'none';
