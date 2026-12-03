@@ -612,7 +612,7 @@ section.page .eyebrow{font-size:16px!important}
 <script>
 const AR=Zaffa.AR;
 const $=id=>document.getElementById(id);
-const TOKEN=new URLSearchParams(location.search).get('t')||((location.pathname.match(/^\/d\/([A-Za-z0-9]+)/)||[])[1])||(Zaffa.DEMO?'demo':'');
+let TOKEN=new URLSearchParams(location.search).get('t')||((location.pathname.match(/^\/d\/([A-Za-z0-9]+)/)||[])[1])||(Zaffa.DEMO?'demo':'');
 let G=null, comp=0, MAX=0, busy=false;
 const DEV=(()=>{let d='';try{d=localStorage.getItem('zf_dev')||''}catch(e){}
   if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('zf_dev',d)}catch(e){}}
@@ -674,6 +674,7 @@ function stopQR(){clearInterval(arcT);}
 (async()=>{
   if(!TOKEN){fail('الرابط غير مكتمل. تأكدي إنك فتحتي الرابط كامل من رسالة الدعوة.');return;}
   try{
+    if(TOKEN.length<=6&&!Zaffa.DEMO){const t=await Zaffa.rpc('resolve_short',{p_code:TOKEN});if(!t){fail('هذا الرابط غير صحيح أو انحذفت الدعوة.');return;}TOKEN=t;}
     G=await Zaffa.rpc('invite_get',{p_token:TOKEN,p_device:DEV});
     if(!G){fail('هذا الرابط غير صحيح أو انحذفت الدعوة.');return;}
     if(G.side==='groom')$('invImg').src='paper_groom.webp?v=2';
