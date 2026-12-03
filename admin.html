@@ -290,11 +290,11 @@ dialog h3{margin:0 0 4px}
 const $=id=>document.getElementById(id), SLUG=Zaffa.slug;
 const N=n=>String(n);
 let PW=sessionStorage.getItem('zf_pw')||'', DATA=null, FILTER='all';
-const DEFAULT_MSG='السلام عليكم ورحمة الله\n{الاسم}\nيسعدنا دعوتكم لحضور حفل زفاف مدى وخالد\nالثلاثاء 29 ديسمبر 2026م – جوهرة ديلان، الرياض\n\n👆 اضغط على الدعوة بالأعلى لعرضها وتأكيد الحضور\n\n{الرابط}';
+const DEFAULT_MSG='السلام عليكم ورحمة الله\n{الاسم}\nيسعدنا دعوتكم لحضور حفل زفاف مدى وخالد\nالثلاثاء 29 ديسمبر 2026م – جوهرة ديلان، الرياض\n\n{الرابط}';
 const SIDES={bride:'أهل العروس',groom:'أهل المعرس'};
 let SIDE=localStorage.getItem('zf_side_'+SLUG)==='groom'?'groom':'bride';
 const sideOf=g=>g.side==='groom'?'groom':'bride';
-const MSG_KEY=()=>'zf_msg2_'+SLUG+(SIDE==='groom'?'_groom':'');
+const MSG_KEY=()=>'zf_msg3_'+SLUG+(SIDE==='groom'?'_groom':'');
 const loadMsg=()=>{$('msg').value=localStorage.getItem(MSG_KEY())||DEFAULT_MSG};
 $('msg').oninput=()=>localStorage.setItem(MSG_KEY(),$('msg').value);
 $('msgReset').onclick=()=>{$('msg').value=DEFAULT_MSG;localStorage.removeItem(MSG_KEY())};
