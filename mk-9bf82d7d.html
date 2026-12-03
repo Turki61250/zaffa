@@ -20,29 +20,26 @@ h1{font-family:Amiri,serif;font-size:28px;margin:6px 0 2px;text-align:center}
 <h1>دعوات أهل المعرس</h1><p class="sub">حفل زفاف مدى وخالد • 30 دعوة</p>
 <div class="how"><b>طريقة الإرسال:</b>
 <ol>
-<li>اضغطي <b>إرسال</b> عند أي دعوة، واختاري <b>واتساب</b> من القائمة، والرسالة تكون جاهزة.</li>
+<li>اضغطي <b>واتساب</b> عند أي دعوة، يفتح الواتساب والرسالة جاهزة. (إذا ما فتح، استخدمي <b>مشاركة</b> أو <b>نسخ</b>)</li>
 <li>اختاري الشخص وأرسلي. انتظري ثانية حتى تظهر صورة الظرف قبل الإرسال.</li>
 <li><b>كل دعوة لشخص واحد فقط</b> — لا ترسلي نفس الدعوة لأكثر من شخص.</li>
-<li>المدعوة تفتح الرابط وتكتب اسمها وتؤكد الحضور، ويظهر لها الباركود للدخول.</li>
+<li>المدعوة تفتح الرابط وتؤكد الحضور، ويظهر لها الباركود للدخول.</li>
 </ol>
 الدعوات اللي أرسلتيها يظهر عندها ✓ على هذا الجوال.</div>
 <p class="prog" id="prog"></p>
 <div id="list"></div></div><div class="toast" id="toast">تم النسخ</div>
 <script>
 const ITEMS=[["01", "XDBZ7"], ["02", "UDUYN"], ["03", "3ZQYB"], ["04", "N2ZQ2"], ["05", "PQTF3"], ["06", "XWWVT"], ["07", "9968U"], ["08", "FBPB9"], ["09", "NMV9M"], ["10", "EDQDB"], ["11", "FTXN7"], ["12", "TZVSN"], ["13", "F53JG"], ["14", "ZS2B9"], ["15", "J2GC5"], ["16", "B3KV2"], ["17", "GDTUM"], ["18", "XDDFH"], ["19", "AGDWU"], ["20", "MGUEK"], ["21", "YD8Q2"], ["22", "9TTWZ"], ["23", "8T3CU"], ["24", "JN453"], ["25", "RYS2B"], ["26", "HJT87"], ["27", "8826J"], ["28", "E3VTU"], ["29", "95Y2N"], ["30", "AJ2PJ"]];
-const MSG=c=>'بكل سرور، يسعدنا دعوتكم لحضور حفل زفاف\nمدى وخالد\nوذلك يوم الثلاثاء 29 ديسمبر 2026م، الموافق 20 رجب 1448هـ.\nالمكان: قاعات جوهرة ديلان – الرياض.\nالدعوة شخصية، ونأمل تأكيد الحضور أو الاعتذار من خلال الرابط أدناه:\nhttps://www.tashreefinvites.com/d/'+c;
+const MSG=c=>'بكل سرور، يسعدنا دعوتكم لحضور حفل زفاف\nمدى وخالد\n\nوذلك يوم الثلاثاء 29 ديسمبر 2026م\nالموافق 20 رجب 1448هـ\n\nالمكان: قاعات جوهرة ديلان – الرياض\n\nالدعوة شخصية، ونأمل تأكيد الحضور أو الاعتذار من خلال الرابط أدناه:\nhttps://www.tashreefinvites.com/d/'+c;
 const K='mk_sent';let S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 function render(){
- document.getElementById('list').innerHTML=ITEMS.map(([n,c])=>`<div class="it ${S[c]?'done':''}" data-c="${c}"><span class="n">دعوة ${n}</span><span class="sp"></span><button class="btn cp" data-a="cp">نسخ</button><button class="btn wa" data-a="wa">إرسال</button></div>`).join('');
+ document.getElementById('list').innerHTML=ITEMS.map(([n,c])=>`<div class="it ${S[c]?'done':''}" data-c="${c}"><span class="n">دعوة ${n}</span><span class="sp"></span><button class="btn cp" data-a="cp">نسخ</button><button class="btn cp" data-a="sh">مشاركة</button><button class="btn wa" data-a="wa">واتساب</button></div>`).join('');
  const d=Object.keys(S).length;document.getElementById('prog').textContent='أُرسلت '+d+' من '+ITEMS.length;
 }
 document.getElementById('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const c=b.closest('.it').dataset.c;
- if(b.dataset.a==='wa'){
-   const m=MSG(c);
-   if(navigator.share){try{await navigator.share({text:m});}catch(x){if(x&&x.name==='AbortError')return;}}
-   else{window.location.href='whatsapp://send?text='+encodeURIComponent(m);}
- }
+ if(b.dataset.a==='wa'){window.location.href='whatsapp://send?text='+encodeURIComponent(MSG(c));}
+ else if(b.dataset.a==='sh'){if(!navigator.share)return;try{await navigator.share({text:MSG(c)});}catch(x){return;}}
  else{try{await navigator.clipboard.writeText(MSG(c))}catch(x){const t=document.createElement('textarea');t.value=MSG(c);document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}
   const T=document.getElementById('toast');T.style.display='block';setTimeout(()=>T.style.display='none',1200)}
  S[c]=1;save();render();};
