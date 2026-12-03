@@ -410,7 +410,7 @@ $('list').onclick=async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const g=DATA.guests.find(x=>x.id===b.closest('.g').dataset.id);const a=b.dataset.a;
   if(a==='wa'){
-    const text=$('msg').value.replaceAll('{الاسم}',g.name).replaceAll('{الرابط}',linkOf(g).replace(/^https?:\/\//,''));
+    const text=$('msg').value.replaceAll('{الاسم}',g.name).replaceAll('{الرابط}',linkOf(g));
     window.open('https://wa.me/'+Zaffa.phoneIntl(g.phone)+'?text='+encodeURIComponent(text),'_blank');
     await call('admin_mark_sent',{p_id:g.id});refresh();
   }
