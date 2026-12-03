@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دعوة زفاف مدى وخالد</title>
 <meta name="description" content="يسعدنا حضوركم • الثلاثاء 29 ديسمبر 2026 • جوهرة ديلان – الرياض">
@@ -611,7 +612,7 @@ section.page .eyebrow{font-size:16px!important}
 <script>
 const AR=Zaffa.AR;
 const $=id=>document.getElementById(id);
-const TOKEN=new URLSearchParams(location.search).get('t')||(Zaffa.DEMO?'demo':'');
+const TOKEN=new URLSearchParams(location.search).get('t')||((location.pathname.match(/^\/d\/([A-Za-z0-9]+)/)||[])[1])||(Zaffa.DEMO?'demo':'');
 let G=null, comp=0, MAX=0, busy=false;
 const DEV=(()=>{let d='';try{d=localStorage.getItem('zf_dev')||''}catch(e){}
   if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('zf_dev',d)}catch(e){}}

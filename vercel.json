@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/d/:t", "destination": "/index.html" }]
+}
