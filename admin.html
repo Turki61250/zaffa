@@ -307,7 +307,7 @@ if(Zaffa.DEMO)$('demoNote').classList.remove('hide');
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('nav').children].forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('on',s.id==='v-'+b.dataset.v))};
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
-const base=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
+const base=()=>(/tashreefinvites\.com$/.test(location.hostname)?'https://www.tashreefinvites.com':location.origin)+location.pathname.replace(/[^/]*$/,'');
 const linkOf=g=>base()+'?t='+g.token;
 const call=(fn,extra)=>Zaffa.rpc(fn,Object.assign({p_slug:SLUG,p_password:PW},extra||{}));
 async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('تم النسخ')}
@@ -410,7 +410,7 @@ $('list').onclick=async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const g=DATA.guests.find(x=>x.id===b.closest('.g').dataset.id);const a=b.dataset.a;
   if(a==='wa'){
-    const text=$('msg').value.replaceAll('{الاسم}',g.name).replaceAll('{الرابط}',linkOf(g).replace(/^https?:\/\/(www\.)?/,''));
+    const text=$('msg').value.replaceAll('{الاسم}',g.name).replaceAll('{الرابط}',linkOf(g).replace(/^https?:\/\//,''));
     window.open('https://wa.me/'+Zaffa.phoneIntl(g.phone)+'?text='+encodeURIComponent(text),'_blank');
     await call('admin_mark_sent',{p_id:g.id});refresh();
   }
