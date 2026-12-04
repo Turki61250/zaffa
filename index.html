@@ -719,8 +719,8 @@ function stopQR(){clearInterval(arcT);}
     }
     setName(G.name);MAX=G.max||0;comp=MAX;
     try{if(await Zaffa.rpc('invite_needs_name',{p_token:TOKEN}))askName();}catch(e){}
-    $('stepRow').style.display='';
-    $('maxLbl').textContent=MAX>0?AR(MAX):'بدون مرافقين';
+    $('stepRow').style.display=MAX>0?'':'none';
+    $('maxLbl').textContent=AR(MAX);
     syncStep();render();
   }catch(e){fail('ما قدرنا نفتح الدعوة، تأكدي من الإنترنت وحدّثي الصفحة.');}
 })();
