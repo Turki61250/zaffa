@@ -546,7 +546,7 @@ section.page .eyebrow{font-size:16px!important}
 </div></div>
   <div class="gate" id="gate">
     <div class="gate-in">
-      <p class="to" id="toLine">إلى<br><b><span class="gname"></span></b></p>
+      <p class="to" id="toLine" hidden>إلى<br><b><span class="gname"></span></b></p>
       <div class="askname" id="askName" hidden>
         <p>حياكم الله 🤍<br>اكتب اسمك لتظهر لك دعوتك</p>
         <input id="nameIn" type="text" maxlength="60" placeholder="الاسم الكريم" autocomplete="name">
@@ -713,13 +713,14 @@ function stopQR(){clearInterval(arcT);}
     if(!G){fail('هذا الرابط غير صحيح أو انحذفت الدعوة.');return;}
     if(G.side==='groom')$('invImg').src='paper_groom.webp?v=3';
     if(G.locked){lockedView();return;}
+    $('toLine').hidden=false;
     if(/^دعوة أهل المعرس/.test(G.name||'')){
       $('toLine').hidden=true;document.querySelectorAll('.hello').forEach(e=>e.hidden=true);G.name='';
     }
     setName(G.name);MAX=G.max||0;comp=MAX;
     try{if(await Zaffa.rpc('invite_needs_name',{p_token:TOKEN}))askName();}catch(e){}
-    $('stepRow').style.display=MAX>0?'':'none';
-    $('maxLbl').textContent=AR(MAX);
+    $('stepRow').style.display='';
+    $('maxLbl').textContent=MAX>0?AR(MAX):'بدون مرافقين';
     syncStep();render();
   }catch(e){fail('ما قدرنا نفتح الدعوة، تأكدي من الإنترنت وحدّثي الصفحة.');}
 })();
