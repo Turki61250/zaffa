@@ -143,6 +143,23 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 dialog{border:0;border-radius:18px;padding:20px;max-width:380px;width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.2)}
 dialog::backdrop{background:rgba(30,35,25,.35)}
 dialog h3{margin:0 0 4px}
+.chat{display:grid;grid-template-columns:260px 1fr;gap:12px;min-height:60vh}
+.threads{border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:70vh;background:#fff}
+.th{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:8px;align-items:center}
+.th:hover,.th.on{background:var(--olive-soft)}
+.th .nm{flex:1;min-width:0}.th .nm b{display:block;font-size:14px}.th .nm span{display:block;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .dot{background:var(--rose);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.conv{border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;background:#efeae2;max-height:70vh}
+.conv .hd{padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);border-radius:14px 14px 0 0;font-weight:600}
+.conv .ms{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.bub{max-width:78%;padding:7px 10px;border-radius:10px;font-size:14px;white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.bub.in{background:#fff;align-self:flex-start}.bub.out{background:#d9fdd3;align-self:flex-end}
+.bub small{display:block;font-size:10.5px;color:#667781;margin-top:3px;text-align:left}
+.bub.fail{background:#fde2e2}
+.conv .rp{display:flex;gap:8px;padding:10px;background:#fff;border-radius:0 0 14px 14px}
+.conv .rp textarea{flex:1;min-height:40px;max-height:120px}
+.nbadge{background:var(--rose);color:#fff;border-radius:999px;font-size:11px;padding:0 7px;margin-inline-start:4px}
+#chatBack{display:none}@media(max-width:700px){#chatBack{display:inline-flex}.chat{grid-template-columns:1fr}.chat.open .threads{display:none}.chat:not(.open) .conv{display:none}}
 .section{display:none}.section.on{display:block;animation:fade .25s ease}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 </style>
@@ -180,6 +197,7 @@ dialog h3{margin:0 0 4px}
       <button data-v="overview" class="on">لوحة المعلومات</button>
       <button data-v="guests">المدعوين</button>
       <button data-v="add">إضافة مدعوين</button>
+      <button data-v="chat">المحادثات<span class="nbadge" id="unreadN" hidden></span></button>
       <button data-v="msg">رسالة الواتساب</button>
       <button data-v="settings">الإعدادات</button>
     </div>
@@ -208,6 +226,7 @@ dialog h3{margin:0 0 4px}
     <section class="section" id="v-guests">
       <div class="card">
         <div class="toolbar">
+          <button class="btn sm wa" id="sendAll" hidden></button>
           <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="بحث بالاسم أو الجوال"></div>
         </div>
         <div class="chips" id="tabs" style="margin-bottom:8px">
@@ -255,6 +274,19 @@ dialog h3{margin:0 0 4px}
           <button class="btn ghost" id="dlClear">بدون موعد</button>
         </div>
       </div>
+    </section>
+
+    <!-- chat -->
+    <section class="section" id="v-chat">
+      <div class="chat" id="chat">
+        <div class="threads" id="threads"></div>
+        <div class="conv">
+          <div class="hd"><button class="btn ghost sm" id="chatBack" style="margin-inline-end:8px">رجوع</button><span id="convName">اختر محادثة</span></div>
+          <div class="ms" id="convMs"></div>
+          <div class="rp"><textarea id="replyTx" placeholder="اكتب رد…"></textarea><button class="btn" id="replyBtn">إرسال</button></div>
+        </div>
+      </div>
+      <p class="hint">الرد الكتابي مسموح خلال 24 ساعة من آخر رسالة وصلت من الشخص (شرط واتساب).</p>
     </section>
 
     <!-- message -->
@@ -323,7 +355,7 @@ async function login(){
   catch(e){sessionStorage.removeItem('zf_pw');$('login').classList.remove('hide');$('dash').classList.add('hide');
     $('loginErr').textContent=/unauthorized/.test(e.message)?'كلمة المرور غلط':'تعذّر الاتصال: '+e.message;}
 }
-$('loginBtn').onclick=()=>{PW=$('pw').value.trim();login()};
+$('loginBtn').onclick=()=>{PW=$('pw').value.trim();login();setTimeout(loadInbox,1500)};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('loginBtn').click()};
 $('logout').onclick=()=>{sessionStorage.removeItem('zf_pw');location.reload()};
 async function refresh(){try{DATA=await call('admin_list');render()}catch(e){}}
@@ -341,6 +373,7 @@ const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 /* render */
 function render(){
   $('title').textContent=DATA.title;
+  setTimeout(renderSendAll);
   renderDeadline();
   ['bride','groom'].forEach(s=>$('cnt-'+s).textContent=N(DATA.guests.filter(g=>sideOf(g)===s).length));
   const COL=new Intl.Collator('ar',{numeric:true});
@@ -393,7 +426,7 @@ function render(){
         ${g.locked?'<span class="pill p-lock">🔒 مقفلة</span>':''}</span>
         <div class="meta">${g.phone?esc(g.phone):'بدون جوال'} · مرافقين حتى ${N(g.max)}</div></div></div>
       <div class="acts">
-        <button class="btn sm wa" data-a="wa" ${g.phone?'':'disabled'}>واتساب</button>
+        ${SIDE==='bride'?`<button class="btn sm wa" data-a="api" ${g.phone?'':'disabled'}>${g.sent_at?'إعادة إرسال':'إرسال'}</button>`:`<button class="btn sm wa" data-a="wa" ${g.phone?'':'disabled'}>واتساب</button>`}
         <button class="btn ghost sm" data-a="copy">نسخ الرابط</button>
         <button class="btn ghost sm" data-a="edit">تعديل</button>
         ${g.locked?'<button class="btn ghost sm" data-a="unlock">فك القفل</button>':''}
@@ -402,6 +435,8 @@ function render(){
       </div>
     </div>`).join(''):'<p class="empty">ما فيه أحد هنا في '+SIDES[SIDE]+'</p>';
 }
+function renderSendAll(){const b=$('sendAll');if(SIDE!=='bride'){b.hidden=true;return}
+  const u=DATA.guests.filter(g=>sideOf(g)==='bride'&&!g.sent_at&&g.phone);b.hidden=!u.length;b.textContent='إرسال للي ما وصلتهم ('+N(u.length)+')';}
 $('q').oninput=render;
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;FILTER=b.dataset.f;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));render()};
 
@@ -415,6 +450,8 @@ $('list').onclick=async e=>{
     window.open('https://wa.me/'+Zaffa.phoneIntl(g.phone)+'?text='+encodeURIComponent(text),'_blank');
     await call('admin_mark_sent',{p_id:g.id});refresh();
   }
+  if(a==='api'){if(!confirm((g.sent_at?'إعادة إرسال':'إرسال')+' الدعوة لـ '+g.name+' على '+g.phone+'؟'))return;b.disabled=true;const r=await waSend([g.id]);b.disabled=false;
+    const x=r&&r[0];toast(x&&x.ok?'انرسلت ✓':'ما انرسلت: '+(x?x.error:''));refresh();}
   if(a==='copy')copy(linkOf(g));
   if(a==='unlock'&&confirm('فك قفل دعوة '+g.name+'؟ أول جوال يفتحها بعدين يصير هو صاحبها.')){await call('admin_unlock',{p_id:g.id});refresh();toast('انفك القفل')}
   if(a==='edit'){editing=g;$('eName').value=g.name;$('ePhone').value=g.phone||'';$('eMax').value=g.max;$('eSide').value=sideOf(g);$('edDlg').showModal()}
@@ -463,7 +500,44 @@ $('dlClear').onclick=async()=>{if(!confirm('تخلي تعديل الرد مفت�
   try{await call('admin_set_deadline',{p_deadline:null});toast('تم');refresh()}catch(e){alert('ما انحفظ: '+e.message)}};
 $('copyScan').onclick=()=>copy(base()+'scan.html?k='+DATA.scan_key);
 
-if(PW)login();
+/* WhatsApp API */
+const WA_URL=String(window.ZAFFA.SUPABASE_URL).replace(/\/$/,'')+'/functions/v1/wa';
+async function wa(action,extra){const r=await fetch(WA_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({action,slug:SLUG,pw:PW},extra||{}))});
+  const j=await r.json().catch(()=>({}));if(j.error==='no_token')throw new Error('مفتاح الإرسال ما انضاف للحين');if(!r.ok)throw new Error(j.error||r.status);return j}
+async function waSend(ids){try{return (await wa('send',{ids})).results}catch(e){alert(e.message);return null}}
+$('sendAll').onclick=async()=>{
+  const u=DATA.guests.filter(g=>sideOf(g)==='bride'&&!g.sent_at&&g.phone);
+  if(!u.length||!confirm('إرسال الدعوة لـ '+N(u.length)+' مدعو من أهل العروس؟'))return;
+  const b=$('sendAll');b.disabled=true;let ok=0,bad=[];
+  for(let i=0;i<u.length;i+=10){b.textContent='جاري الإرسال… '+N(Math.min(i+10,u.length))+' / '+N(u.length);
+    const r=await waSend(u.slice(i,i+10).map(g=>g.id));if(!r)break;r.forEach(x=>x.ok?ok++:bad.push((DATA.guests.find(g=>g.id===x.id)||{}).name+': '+x.error));}
+  b.disabled=false;await refresh();alert('انرسلت '+N(ok)+(bad.length?'\n\nما انرسلت:\n'+bad.join('\n'):''));
+};
+let INBOX=null,CUR=null;
+const phoneLocal=p=>p&&p.startsWith('966')?'0'+p.slice(3):p;
+async function loadInbox(){if(!PW)return;try{INBOX=await wa('inbox');renderInbox()}catch(e){}}
+function renderInbox(){
+  const th={};for(const m of INBOX.messages){(th[m.wa_id]=th[m.wa_id]||[]).push(m)}
+  const ks=Object.keys(th).sort((a,b)=>th[b].at(-1).created_at.localeCompare(th[a].at(-1).created_at));
+  const unread=x=>th[x].filter(m=>m.direction==='in'&&!m.read_by_admin).length;
+  const tot=ks.reduce((s,k)=>s+unread(k),0);$('unreadN').hidden=!tot;$('unreadN').textContent=N(tot);
+  const nameOf=k=>(INBOX.guests[k]&&INBOX.guests[k].name)||(th[k].find(m=>m.contact)||{}).contact||phoneLocal(k);
+  $('threads').innerHTML=ks.length?ks.map(k=>{const l=th[k].at(-1),u=unread(k);return `<div class="th ${k===CUR?'on':''}" data-k="${k}"><div class="av p-wait">${initials(nameOf(k))}</div><div class="nm"><b>${esc(nameOf(k))}</b><span>${l.direction==='out'?'أنت: ':''}${esc(l.body||'')}</span></div>${u?`<span class="dot">${N(u)}</span>`:''}</div>`}).join(''):'<p class="empty" style="padding:16px">ما فيه محادثات للحين</p>';
+  if(CUR&&th[CUR]){$('convName').textContent=nameOf(CUR)+' · '+phoneLocal(CUR);
+    const box=$('convMs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+    const st={sent:'✓',delivered:'✓✓',read:'✓✓ قُرئت',failed:'✗ ما وصلت',received:''};
+    box.innerHTML=th[CUR].map(m=>`<div class="bub ${m.direction}${m.status==='failed'?' fail':''}">${esc(m.body||'')}${m.error?'<br><small>'+esc(m.error)+'</small>':''}<small>${fmtDate(m.created_at)} ${m.direction==='out'?(st[m.status]||''):''}</small></div>`).join('');
+    if(atEnd||box._k!==CUR){box.scrollTop=box.scrollHeight;box._k=CUR}}
+}
+$('threads').onclick=async e=>{const t=e.target.closest('.th');if(!t)return;CUR=t.dataset.k;$('chat').classList.add('open');renderInbox();
+  try{await wa('seen',{to:CUR});INBOX.messages.forEach(m=>{if(m.wa_id===CUR)m.read_by_admin=true});renderInbox()}catch(e){}};
+$('chatBack').onclick=()=>$('chat').classList.remove('open');
+$('replyBtn').onclick=async()=>{const t=$('replyTx').value.trim();if(!CUR||!t)return;$('replyBtn').disabled=true;
+  try{const r=await wa('reply',{to:CUR,text:t});if(!r.ok)alert('ما انرسل: '+r.error);else $('replyTx').value='';}catch(e){alert(e.message)}
+  $('replyBtn').disabled=false;loadInbox()};
+setInterval(()=>{if(PW&&!document.hidden&&$('dash')&&!$('dash').classList.contains('hide'))loadInbox()},10000);
+
+if(PW){login();setTimeout(loadInbox,1500)}
 setInterval(()=>{if(DATA&&!document.hidden&&!$('edDlg').open)refresh()},15000);
 </script>
 </body>
