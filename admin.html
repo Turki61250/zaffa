@@ -290,11 +290,11 @@ dialog h3{margin:0 0 4px}
 const $=id=>document.getElementById(id), SLUG=Zaffa.slug;
 const N=n=>String(n);
 let PW=sessionStorage.getItem('zf_pw')||'', DATA=null, FILTER='all';
-const DEFAULT_MSG='بكل سرور، يسعدنا دعوتكم لحضور حفل زفاف\nمدى وخالد\n\nالمكرمة / {الاسم}\n\nوذلك يوم الثلاثاء 29 ديسمبر 2026م\nالموافق 20 رجب 1448هـ\n\nالمكان: قاعات جوهرة ديلان – الرياض\n\nالدعوة شخصية، ونأمل تأكيد الحضور أو الاعتذار من خلال الرابط أدناه:\n{الرابط}';
+const DEFAULT_MSG='بكل سرور، يسعدنا دعوتكم لحفل زفاف\nمدى المطيري وخالد الزكري\n\nالمكرمة / {الاسم}\n\nوذلك يوم الثلاثاء 29 ديسمبر 2026م\nالموافق 20 رجب 1448هـ\n\nالمكان: قاعات جوهرة ديلان – الرياض\n\nالدعوة شخصية، ونأمل تأكيد الحضور أو الاعتذار من خلال الرابط أدناه:\n{الرابط}';
 const SIDES={bride:'أهل العروس',groom:'أهل المعرس'};
 let SIDE=localStorage.getItem('zf_side_'+SLUG)==='groom'?'groom':'bride';
 const sideOf=g=>g.side==='groom'?'groom':'bride';
-const MSG_KEY=()=>'zf_msg5_'+SLUG+(SIDE==='groom'?'_groom':'');
+const MSG_KEY=()=>'zf_msg6_'+SLUG+(SIDE==='groom'?'_groom':'');
 const loadMsg=()=>{$('msg').value=localStorage.getItem(MSG_KEY())||DEFAULT_MSG};
 $('msg').oninput=()=>localStorage.setItem(MSG_KEY(),$('msg').value);
 $('msgReset').onclick=()=>{$('msg').value=DEFAULT_MSG;localStorage.removeItem(MSG_KEY())};
@@ -343,7 +343,8 @@ function render(){
   $('title').textContent=DATA.title;
   renderDeadline();
   ['bride','groom'].forEach(s=>$('cnt-'+s).textContent=N(DATA.guests.filter(g=>sideOf(g)===s).length));
-  const G=DATA.guests.filter(g=>sideOf(g)===SIDE);
+  const COL=new Intl.Collator('ar',{numeric:true});
+  const G=DATA.guests.filter(g=>sideOf(g)===SIDE).map(g=>Object.assign({},g,{name:(g.name||'').replace(/^دعوة أهل المعرس\s*/,'دعوة ')})).sort((a,b)=>COL.compare(a.name,b.name));
   const acc=G.filter(g=>g.status==='accepted'), dec=G.filter(g=>g.status==='declined'), pen=G.filter(g=>g.status==='pending');
   const sent=G.filter(g=>g.sent_at), inG=G.filter(g=>g.checked_in_at);
   const ppl=acc.reduce((s,g)=>s+1+g.companions,0), inside=inG.reduce((s,g)=>s+1+g.companions,0);
