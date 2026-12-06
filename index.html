@@ -637,7 +637,7 @@ section.page .eyebrow{font-size:16px!important}
 <script>
 const AR=Zaffa.AR;
 const $=id=>document.getElementById(id);
-let TOKEN=new URLSearchParams(location.search).get('t')||((location.pathname.match(/^\/d\/([A-Za-z0-9]+)/)||[])[1])||(Zaffa.DEMO?'demo':'');
+let TOKEN=new URLSearchParams(location.search).get('t')||(()=>{let p=location.pathname;try{p=decodeURIComponent(p)}catch(e){}const m=p.match(/^\/d\/.*?([A-Za-z0-9]{4,})\/?$/);return m?m[1]:''})()||(Zaffa.DEMO?'demo':'');
 let G=null, comp=0, MAX=0, busy=false, NEEDNAME=false;
 const DEV=(()=>{let d='';try{d=localStorage.getItem('zf_dev')||''}catch(e){}
   if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('zf_dev',d)}catch(e){}}
