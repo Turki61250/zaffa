@@ -427,7 +427,7 @@ function render(){
         ${g.locked?'<span class="pill p-lock">🔒 مقفلة</span>':''}</span>
         <div class="meta">${g.phone?esc(g.phone):'بدون جوال'} · مرافقين حتى ${N(g.max)}</div></div></div>
       <div class="acts">
-        ${SIDE==='bride'?`<button class="btn sm wa" data-a="api" ${g.phone?'':'disabled'}>${g.sent_at?'إعادة إرسال':'إرسال'}</button>`:`<button class="btn sm wa" data-a="wa" ${g.phone?'':'disabled'}>واتساب</button>`}
+        ${SIDE==='bride'?`${g.status==='pending'&&g.sent_at&&g.phone?`<button class="btn sm" data-a="remind">🔔 تذكير</button>`:''}<button class="btn sm wa" data-a="api" ${g.phone?'':'disabled'}>${g.sent_at?'إعادة إرسال':'إرسال'}</button>`:`<button class="btn sm wa" data-a="wa" ${g.phone?'':'disabled'}>واتساب</button>`}
         <button class="btn ghost sm" data-a="copy">نسخ الرابط</button>
         <button class="btn ghost sm" data-a="edit">تعديل</button>
         ${g.locked?'<button class="btn ghost sm" data-a="unlock">فك القفل</button>':''}
@@ -453,6 +453,8 @@ $('list').onclick=async e=>{
     window.open('https://wa.me/'+Zaffa.phoneIntl(g.phone)+'?text='+encodeURIComponent(text),'_blank');
     await call('admin_mark_sent',{p_id:g.id});refresh();
   }
+  if(a==='remind'){if(!confirm('إرسال تذكير لـ '+g.name+' على '+g.phone+'؟'))return;b.disabled=true;let x;try{x=(await wa('send',{ids:[g.id],kind:'remind'})).results[0]}catch(e){alert(e.message)}b.disabled=false;
+    toast(x&&x.ok?'انرسل التذكير ✓':'ما انرسل: '+(x?x.error:''));refresh();}
   if(a==='api'){if(!confirm((g.sent_at?'إعادة إرسال':'إرسال')+' الدعوة لـ '+g.name+' على '+g.phone+'؟'))return;b.disabled=true;const r=await waSend([g.id]);b.disabled=false;
     const x=r&&r[0];toast(x&&x.ok?'انرسلت ✓':'ما انرسلت: '+(x?x.error:''));refresh();}
   if(a==='copy')copy(linkOf(g));
