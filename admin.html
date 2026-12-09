@@ -227,6 +227,7 @@ dialog h3{margin:0 0 4px}
       <div class="card">
         <div class="toolbar">
           <button class="btn sm wa" id="sendAll" hidden></button>
+          <button class="btn sm ghost" id="remindAll" hidden></button>
           <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="بحث بالاسم أو الجوال"></div>
         </div>
         <div class="chips" id="tabs" style="margin-bottom:8px">
@@ -436,7 +437,9 @@ function render(){
     </div>`).join(''):'<p class="empty">ما فيه أحد هنا في '+SIDES[SIDE]+'</p>';
 }
 function renderSendAll(){const b=$('sendAll');if(SIDE!=='bride'){b.hidden=true;return}
-  const u=DATA.guests.filter(g=>sideOf(g)==='bride'&&!g.sent_at&&g.phone);b.hidden=!u.length;b.textContent='إرسال للي ما وصلتهم ('+N(u.length)+')';}
+  const u=DATA.guests.filter(g=>sideOf(g)==='bride'&&!g.sent_at&&g.phone);b.hidden=!u.length;b.textContent='إرسال للي ما وصلتهم ('+N(u.length)+')';
+  const r=remindList(),rb=$('remindAll');rb.hidden=!r.length;rb.textContent='🔔 تذكير للي ما ردوا ('+N(r.length)+')';}
+const remindList=()=>DATA.guests.filter(g=>sideOf(g)==='bride'&&g.status==='pending'&&g.sent_at&&g.phone);
 $('q').oninput=render;
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;FILTER=b.dataset.f;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));render()};
 
@@ -512,6 +515,15 @@ $('sendAll').onclick=async()=>{
   for(let i=0;i<u.length;i+=10){b.textContent='جاري الإرسال… '+N(Math.min(i+10,u.length))+' / '+N(u.length);
     const r=await waSend(u.slice(i,i+10).map(g=>g.id));if(!r)break;r.forEach(x=>x.ok?ok++:bad.push((DATA.guests.find(g=>g.id===x.id)||{}).name+': '+x.error));}
   b.disabled=false;await refresh();alert('انرسلت '+N(ok)+(bad.length?'\n\nما انرسلت:\n'+bad.join('\n'):''));
+};
+$('remindAll').onclick=async()=>{
+  const u=remindList();
+  if(!u.length||!confirm('إرسال رسالة تذكير لـ '+N(u.length)+' مدعو ما ردوا للحين؟\nاللي قبلوا أو اعتذروا ما توصلهم.'))return;
+  const b=$('remindAll');b.disabled=true;let ok=0,bad=[];
+  for(let i=0;i<u.length;i+=10){b.textContent='جاري التذكير… '+N(Math.min(i+10,u.length))+' / '+N(u.length);
+    let r;try{r=(await wa('send',{ids:u.slice(i,i+10).map(g=>g.id),kind:'remind'})).results}catch(e){alert(e.message);break}
+    r.forEach(x=>x.ok?ok++:bad.push((DATA.guests.find(g=>g.id===x.id)||{}).name+': '+x.error));}
+  b.disabled=false;await refresh();alert('انرسل التذكير لـ '+N(ok)+(bad.length?'\n\nما انرسل:\n'+bad.join('\n'):''));
 };
 let INBOX=null,CUR=null;
 const phoneLocal=p=>p&&p.startsWith('966')?'0'+p.slice(3):p;
