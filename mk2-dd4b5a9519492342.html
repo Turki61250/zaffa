@@ -14,6 +14,7 @@ input{flex:1;min-width:0;border:1px solid #ddd3c4;border-radius:10px;padding:9px
 .btn{border:0;border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .wa{background:#25d366;color:#fff}.cp{background:#ece6db;color:#33402c}
 .btn:disabled{opacity:.5}
+.it.sent{background:#f7f4ee}.nm{font-size:16px}.sp{flex:1}.sub{font-size:12px;color:#25a55a}.it.sent .top{margin:0}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#33402c;color:#fff;padding:8px 16px;border-radius:20px;display:none;z-index:9}
 </style></head><body><div class="wrap"><div id="list">جاري التحميل…</div></div><div class="toast" id="toast"></div>
 <script src="config.js"></script>
@@ -26,18 +27,18 @@ const ST={pending:'بانتظار الرد',accepted:'قبلت',declined:'اعت
 const toast=t=>{const T=document.getElementById('toast');T.textContent=t;T.style.display='block';setTimeout(()=>T.style.display='none',1500)};
 let L=[];
 async function load(){L=await rpc('mk_list',{p_key:KEY});render()}
-function render(){document.getElementById('list').innerHTML=L.map((g,i)=>`<div class="it" data-c="${g.short}">
- ${g.name?`<div class="top"><span class="st ${g.status}">${ST[g.status]}${g.status==='accepted'&&g.companions?' + '+g.companions:''}</span></div>`:''}
- <div class="row"><input placeholder="اكتب اسم المدعوة" value="${(g.name||'').replace(/"/g,'&quot;')}">
+function render(){document.getElementById('list').innerHTML=L.map(g=>g.name?`<div class="it sent"><div class="top"><b class="nm">${g.name.replace(/</g,'&lt;')}</b><span class="sp"></span><span class="st ${g.status}">${ST[g.status]}${g.status==='accepted'&&g.companions?' + '+g.companions:''}</span></div><div class="sub">✓ انرسلت</div></div>`:`<div class="it" data-c="${g.short}">
+ <div class="row"><input placeholder="اكتب اسم المدعوة">
  <button class="btn cp" data-a="cp">نسخ</button><button class="btn cp" data-a="sh">مشاركة</button><button class="btn wa" data-a="wa">واتساب</button></div></div>`).join('')}
 document.getElementById('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const it=b.closest('.it'),c=it.dataset.c,name=it.querySelector('input').value.trim();
  if(name.length<2){toast('اكتب الاسم أول');it.querySelector('input').focus();return}
  b.disabled=true;let ok=false;try{ok=(await rpc('mk_set_name',{p_key:KEY,p_short:c,p_name:name})).ok}catch(x){}b.disabled=false;
- if(!ok){toast('ما انحفظ الاسم، جرب مرة ثانية');return}
- const g=L.find(x=>x.short===c);if(g)g.name=name;const m=MSG(name,c);
+ if(!ok){toast('هذي الدعوة انرسلت من قبل');load();return}
+ const g=L.find(x=>x.short===c);const m=MSG(name,c);
  if(b.dataset.a==='wa'){location.href='whatsapp://send?text='+encodeURIComponent(m)}
  else if(b.dataset.a==='sh'){if(navigator.share){try{await navigator.share({text:m})}catch(x){}}}
  else{try{await navigator.clipboard.writeText(m)}catch(x){const t=document.createElement('textarea');t.value=m;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}toast('انحفظ الاسم وانسخت الرسالة')}
+ if(g){g.name=name;g.status='pending'}setTimeout(render,800);
 };
 load().catch(()=>document.getElementById('list').textContent='تعذر التحميل');
 </script></body></html>
