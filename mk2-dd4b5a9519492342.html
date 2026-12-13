@@ -27,7 +27,7 @@ const toast=t=>{const T=document.getElementById('toast');T.textContent=t;T.style
 let L=[];
 async function load(){L=await rpc('mk_list',{p_key:KEY});render()}
 function render(){document.getElementById('list').innerHTML=L.map((g,i)=>`<div class="it" data-c="${g.short}">
- <div class="top"><span class="n">دعوة ${String(31+i).padStart(2,'0')}</span>${g.name?`<span class="st ${g.status}">${ST[g.status]}${g.status==='accepted'&&g.companions?' + '+g.companions:''}</span>`:''}</div>
+ ${g.name?`<div class="top"><span class="st ${g.status}">${ST[g.status]}${g.status==='accepted'&&g.companions?' + '+g.companions:''}</span></div>`:''}
  <div class="row"><input placeholder="اكتب اسم المدعوة" value="${(g.name||'').replace(/"/g,'&quot;')}">
  <button class="btn cp" data-a="cp">نسخ</button><button class="btn cp" data-a="sh">مشاركة</button><button class="btn wa" data-a="wa">واتساب</button></div></div>`).join('')}
 document.getElementById('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const it=b.closest('.it'),c=it.dataset.c,name=it.querySelector('input').value.trim();
