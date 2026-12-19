@@ -427,7 +427,7 @@ function render(){
         ${g.locked?'<span class="pill p-lock">🔒 مقفلة</span>':''}</span>
         <div class="meta">${g.phone?esc(g.phone):'بدون جوال'} · مرافقين حتى ${N(g.max)}</div></div></div>
       <div class="acts">
-        ${SIDE==='bride'?`${g.status==='accepted'&&g.phone?`<button class="btn sm" data-a="kids">🤍 تنبيه الأطفال</button>`:''}${g.status==='pending'&&g.sent_at&&g.phone?`<button class="btn sm" data-a="remind">🔔 تذكير</button>`:''}<button class="btn sm wa" data-a="api" ${g.phone?'':'disabled'}>${g.sent_at?'إعادة إرسال':'إرسال'}</button>`:`<button class="btn sm wa" data-a="wa" ${g.phone?'':'disabled'}>واتساب</button>`}
+        ${SIDE==='bride'?`${g.status==='pending'&&g.sent_at&&g.phone?`<button class="btn sm" data-a="remind">🔔 تذكير</button>`:''}<button class="btn sm wa" data-a="api" ${g.phone?'':'disabled'}>${g.sent_at?'إعادة إرسال':'إرسال'}</button>`:`<button class="btn sm wa" data-a="wa" ${g.phone?'':'disabled'}>واتساب</button>`}
         <button class="btn ghost sm" data-a="copy">نسخ الرابط</button>
         <button class="btn ghost sm" data-a="edit">تعديل</button>
         ${g.locked?'<button class="btn ghost sm" data-a="unlock">فك القفل</button>':''}
