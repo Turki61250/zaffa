@@ -554,9 +554,9 @@ function renderLegacy(){const el=$('legacy');if(!el)return;const u=SIDE==='bride
   '<div style="font-size:13px;opacity:.8;margin-bottom:8px">هذول انرسلت لهم الدعوة من الواتس القديم وانحذفت عندهم. إعادة الإرسال توصلهم نفس الدعوة، واللي قبلت يطلع لها ردها والباركود.</div>'+
   u.map(g=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid rgba(0,0,0,.06)"><span>'+esc(g.name)+' <small style="opacity:.7">'+st(g)+'</small></span><button class="btn sm" data-legacy="'+g.id+'">إعادة إرسال</button></div>').join('');
   $('legacyAll').onclick=async()=>{const L=legacyList();if(!L.length||!confirm('إعادة إرسال الدعوة لـ '+N(L.length)+' من دعوات الواتس القديم؟'))return;const b=$('legacyAll');b.disabled=true;let ok=0,bad=[];
-    for(let i=0;i<L.length;i+=10){b.textContent='جاري الإرسال… '+N(Math.min(i+10,L.length))+' / '+N(L.length);const r=await waSend(L.slice(i,i+10).map(g=>g.id));if(!r)break;r.forEach(x=>x.ok?ok++:bad.push((DATA.guests.find(g=>g.id===x.id)||{}).name+': '+x.error));}
+    for(let i=0;i<L.length;i+=10){b.textContent='جاري الإرسال… '+N(Math.min(i+10,L.length))+' / '+N(L.length);let r;try{r=(await wa('send',{ids:L.slice(i,i+10).map(g=>g.id),kind:'legacy'})).results}catch(e){alert(e.message);break}r.forEach(x=>x.ok?ok++:bad.push((DATA.guests.find(g=>g.id===x.id)||{}).name+': '+x.error));}
     alert('انرسلت لـ '+N(ok)+(bad.length?'\n\nما انرسلت:\n'+bad.join('\n'):''));await refresh();loadInbox();};
-  el.querySelectorAll('[data-legacy]').forEach(b=>b.onclick=async()=>{const g=DATA.guests.find(x=>x.id===b.dataset.legacy);if(!g||!confirm('إعادة إرسال الدعوة لـ '+g.name+' على '+g.phone+'؟'))return;b.disabled=true;const r=await waSend([g.id]);const x=r&&r[0];
+  el.querySelectorAll('[data-legacy]').forEach(b=>b.onclick=async()=>{const g=DATA.guests.find(x=>x.id===b.dataset.legacy);if(!g||!confirm('إعادة إرسال الدعوة لـ '+g.name+' على '+g.phone+'؟'))return;b.disabled=true;let x;try{x=(await wa('send',{ids:[g.id],kind:'legacy'})).results[0]}catch(e){alert(e.message)}
     if(x&&x.ok){b.textContent='✓ انرسلت';toast('انرسلت الدعوة ✓')}else{b.disabled=false;toast('ما انرسلت: '+(x?x.error:''))}});
 }
 
