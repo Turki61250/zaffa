@@ -239,6 +239,7 @@ dialog h3{margin:0 0 4px}
           <button data-f="declined">اعتذروا<span></span></button>
           <button data-f="in">حضروا<span></span></button>
         </div>
+        <div id="legacy" hidden style="border:1px solid #e0b25c;background:rgba(224,178,92,.08);border-radius:12px;padding:12px 14px;margin:0 0 14px"></div>
         <div id="list"></div>
       </div>
     </section>
@@ -437,7 +438,8 @@ function render(){
       </div>
     </div>`).join(''):'<p class="empty">ما فيه أحد هنا في '+SIDES[SIDE]+'</p>';
 }
-function renderSendAll(){const b=$('sendAll');if(SIDE!=='bride'){b.hidden=true;return}
+function renderSendAll(){try{renderLegacy()}catch(e){}
+  const b=$('sendAll');if(SIDE!=='bride'){b.hidden=true;return}
   const u=DATA.guests.filter(g=>sideOf(g)==='bride'&&!g.sent_at&&g.phone);b.hidden=!u.length;b.textContent='إرسال للي ما وصلتهم ('+N(u.length)+')';
   const r=remindList(),rb=$('remindAll');rb.hidden=!r.length;rb.textContent='🔔 تذكير للي ما ردوا ('+N(r.length)+')';
   const sl=soonList(),sb=$('soonAll');sb.hidden=!sl.length;sb.textContent='⏰ تذكير الموعد لكل اللي قبلوا ('+N(sl.length)+')';}
@@ -544,8 +546,22 @@ $('soonAll').onclick=async()=>{
   b.disabled=false;await refresh();alert('انرسل تذكير الموعد لـ '+N(ok)+(bad.length?'\n\nما انرسل:\n'+bad.join('\n'):''));
 };
 let INBOX=null,CUR=null;
+const legacyList=()=>{if(!INBOX||!DATA)return [];const okIds=new Set(INBOX.messages.filter(m=>m.direction==='out'&&m.kind==='template'&&(m.status==='delivered'||m.status==='read')&&String(m.body||'').startsWith('📨')).map(m=>m.guest_id));
+  return DATA.guests.filter(g=>sideOf(g)==='bride'&&g.phone&&g.status!=='declined'&&!okIds.has(g.id));};
+function renderLegacy(){const el=$('legacy');if(!el)return;const u=SIDE==='bride'?legacyList():[];el.hidden=!u.length;if(!u.length){el.innerHTML='';return}
+  const st=g=>g.status==='accepted'?'✅ قبلت'+(g.companions?' +'+N(g.companions):''):'⏳ ما ردّت';
+  el.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b>📭 دعوات الواتس القديم ('+N(u.length)+')</b><button class="btn sm wa" id="legacyAll">إعادة إرسال للكل ('+N(u.length)+')</button></div>'+
+  '<div style="font-size:13px;opacity:.8;margin-bottom:8px">هذول انرسلت لهم الدعوة من الواتس القديم وانحذفت عندهم. إعادة الإرسال توصلهم نفس الدعوة، واللي قبلت يطلع لها ردها والباركود.</div>'+
+  u.map(g=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid rgba(0,0,0,.06)"><span>'+esc(g.name)+' <small style="opacity:.7">'+st(g)+'</small></span><button class="btn sm" data-legacy="'+g.id+'">إعادة إرسال</button></div>').join('');
+  $('legacyAll').onclick=async()=>{const L=legacyList();if(!L.length||!confirm('إعادة إرسال الدعوة لـ '+N(L.length)+' من دعوات الواتس القديم؟'))return;const b=$('legacyAll');b.disabled=true;let ok=0,bad=[];
+    for(let i=0;i<L.length;i+=10){b.textContent='جاري الإرسال… '+N(Math.min(i+10,L.length))+' / '+N(L.length);const r=await waSend(L.slice(i,i+10).map(g=>g.id));if(!r)break;r.forEach(x=>x.ok?ok++:bad.push((DATA.guests.find(g=>g.id===x.id)||{}).name+': '+x.error));}
+    alert('انرسلت لـ '+N(ok)+(bad.length?'\n\nما انرسلت:\n'+bad.join('\n'):''));await refresh();loadInbox();};
+  el.querySelectorAll('[data-legacy]').forEach(b=>b.onclick=async()=>{const g=DATA.guests.find(x=>x.id===b.dataset.legacy);if(!g||!confirm('إعادة إرسال الدعوة لـ '+g.name+' على '+g.phone+'؟'))return;b.disabled=true;const r=await waSend([g.id]);const x=r&&r[0];
+    if(x&&x.ok){b.textContent='✓ انرسلت';toast('انرسلت الدعوة ✓')}else{b.disabled=false;toast('ما انرسلت: '+(x?x.error:''))}});
+}
+
 const phoneLocal=p=>p&&p.startsWith('966')?'0'+p.slice(3):p;
-async function loadInbox(){if(!PW)return;try{INBOX=await wa('inbox');renderInbox()}catch(e){}}
+async function loadInbox(){if(!PW)return;try{INBOX=await wa('inbox');renderInbox();renderLegacy()}catch(e){}}
 function renderInbox(){
   const th={};for(const m of INBOX.messages){(th[m.wa_id]=th[m.wa_id]||[]).push(m)}
   const ks=Object.keys(th).sort((a,b)=>th[b].at(-1).created_at.localeCompare(th[a].at(-1).created_at));
